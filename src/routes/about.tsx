@@ -2,11 +2,10 @@ import { ArrowUpRight, BrainCircuit, Eye, Globe2, Leaf, Network, ShieldCheck, Us
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { PageHero, Section, PageLinks, meta } from "@/components/site/SiteShell";
 import { Button } from "@/components/ui/button";
-import { teamManagement } from "@/lib/team-management";
 
 
 export const Route = createFileRoute("/about")({
-  head: () => meta("About Bitkern AI — Company, Team & History", "Discover Bitkern’s company background, management team and history since 2017, alongside Bitkern AI’s vision for sustainable infrastructure and multi-chain staking."),
+  head: () => meta("About Bitkern AI — Company & History", "Discover Bitkern’s company background and history since 2017, alongside Bitkern AI’s vision for sustainable infrastructure and multi-chain staking."),
   component: About,
 });
 
@@ -81,20 +80,6 @@ function About() {
         <Button asChild variant="outline" className="mt-4"><Link to="/technology">Explore the architecture <ArrowUpRight className="h-4 w-4" /></Link></Button>
       </Section>
 
-      <section className="border-y bg-surface">
-        <Section>
-          <div className="mb-10 max-w-2xl"><p className="eyebrow mb-4">Our team</p><h2 className="text-3xl font-semibold md:text-4xl">Our management.</h2><p className="mt-5 text-muted-foreground">Meet Bitkern Group’s published management team, bringing together leadership across infrastructure, technology and customer support.</p></div>
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {teamManagement.map(({ name, role, portrait }) => (
-              <article key={name} className="group overflow-hidden rounded-lg border bg-card">
-                <div className="aspect-[4/5] overflow-hidden bg-muted"><img src={portrait} alt={name} loading="lazy" width={800} height={1000} className="h-full w-full object-cover object-top transition-transform duration-500 group-hover:scale-105 motion-reduce:transform-none" /></div>
-                <div className="min-h-24 border-t px-5 py-4"><h3 className="text-base font-semibold">{name}</h3><p className="mt-1 text-sm text-muted-foreground">{role}</p></div>
-              </article>
-            ))}
-          </div>
-          <div className="mt-8"><Button asChild variant="outline"><a href="https://bitkern.com/en/about-bitkern" target="_blank" rel="noopener noreferrer">Bitkern Group company profile <ArrowUpRight className="h-4 w-4" /></a></Button></div>
-        </Section>
-      </section>
 
       <Section>
         <div className="grid gap-10 lg:grid-cols-[1fr_1.7fr] lg:gap-20">

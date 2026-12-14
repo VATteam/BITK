@@ -9,7 +9,6 @@ import { botTrialDays } from "@/lib/bot-trial";
 import roboticHero from "@/assets/robotic-blockchain.jpg";
 import { Button } from "@/components/ui/button";
 import { BotArt } from "@/components/console/BotArt";
-import { teamManagement } from "@/lib/team-management";
 import { TelegramSupportButton } from "@/components/site/TelegramSupportButton";
 
 export const Route = createFileRoute("/")({
@@ -191,25 +190,6 @@ function Index() {
               </div>
             );
           })}
-        </div>
-      </section>
-
-
-      {/* TEAM */}
-      <section className="border-y bg-surface">
-        <div className="mx-auto max-w-6xl px-6 py-20 md:py-24">
-          <div className="mb-10 flex flex-wrap items-end justify-between gap-5">
-            <div className="max-w-2xl"><p className="eyebrow mb-4">The people behind Bitkern</p><h2 className="text-3xl font-semibold md:text-4xl">Meet our management team.</h2><p className="mt-4 text-muted-foreground">A team bringing together leadership, infrastructure, technology and customer expertise.</p></div>
-            <Link to="/about" className="btn-pill-ghost">Meet the full team <ArrowUpRight className="h-4 w-4" /></Link>
-          </div>
-          <div className="grid grid-cols-2 gap-4 sm:grid-cols-2 md:grid-cols-4 md:gap-5">
-            {teamManagement.map(({ name, role, portrait }) => (
-              <article key={name} className="group overflow-hidden rounded-lg border bg-card">
-                <div className="aspect-[4/5] overflow-hidden bg-muted"><img src={portrait} alt={name} loading="lazy" width={800} height={1000} className="h-full w-full object-cover object-top transition-transform duration-500 group-hover:scale-105 motion-reduce:transform-none" /></div>
-                <div className="border-t px-3 py-4 sm:px-5"><h3 className="text-sm font-semibold sm:text-base">{name}</h3><p className="mt-1 text-xs text-muted-foreground sm:text-sm">{role}</p></div>
-              </article>
-            ))}
-          </div>
         </div>
       </section>
 
