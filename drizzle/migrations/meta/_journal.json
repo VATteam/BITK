@@ -225,6 +225,13 @@
       "when": 1795478400007,
       "tag": "0035_alpha_loyalty_award_claims",
       "breakpoints": true
+    },
+    {
+      "idx": 32,
+      "version": "7",
+      "when": 1797200000000,
+      "tag": "0044_security_role_guard",
+      "breakpoints": true
     }
   ]
 }

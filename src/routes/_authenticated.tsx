@@ -10,7 +10,6 @@ import { ConsoleShell } from "@/components/console/ConsoleShell";
 import { AdminShell } from "@/components/console/AdminShell";
 import { personalBadges } from "@/lib/recognition";
 import { AppLoader } from "@/components/AppLoader";
-import { SupportButton } from "@/components/console/SupportButton";
 
 export const Route = createFileRoute("/_authenticated")({
   // The session lives in browser storage, so this gate only runs on the client.
@@ -133,7 +132,6 @@ function MemberLayout() {
     return (
       <AdminShell name={data.profile.displayName} username={data.profile.username}>
         <Outlet />
-        <SupportButton />
       </AdminShell>
     );
   }
@@ -142,7 +140,6 @@ function MemberLayout() {
     <ConsoleShell name={data.profile.displayName} username={data.profile.username} roles={data.roles} isAdmin={data.isAdmin} badges={personalBadges(data.badges, data.profile.joinedAt)}>
       <SupportSessionGuard />
       <Outlet />
-      <SupportButton />
     </ConsoleShell>
   );
 }

@@ -9,7 +9,6 @@ import { botTrialDays } from "@/lib/bot-trial";
 import roboticHero from "@/assets/robotic-blockchain.jpg";
 import { Button } from "@/components/ui/button";
 import { BotArt } from "@/components/console/BotArt";
-import { TelegramSupportButton } from "@/components/site/TelegramSupportButton";
 
 export const Route = createFileRoute("/")({
   head: () => meta("AI-Powered Staking Intelligence", "Bitkern AI pairs machine intelligence with multi-chain Proof of Stake infrastructure to allocate, monitor and manage digital asset staking."),
@@ -207,7 +206,6 @@ function Index() {
           </div>
         </div>
       </section>
-      <TelegramSupportButton />
     </div>
   );
 }
