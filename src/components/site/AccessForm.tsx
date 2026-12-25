@@ -105,8 +105,8 @@ export function AccessForm({ mode, refUsername = "" }: { mode: "login" | "regist
         {done === "confirm" ? (
           <div className="space-y-4">
             <MailCheck className="h-8 w-8 text-primary" />
-            <p className="text-sm">Check your inbox and click the confirmation link to finish setting up your account.</p>
-            <p className="text-sm text-muted-foreground">Then come back here and sign in.</p>
+            <p className="text-sm">Open the confirmation email, follow its BITKERN link, then press Confirm my account on the page to finish setting up your account.</p>
+            <p className="text-sm text-muted-foreground">You will be signed in and taken to your console after confirmation.</p>
             <Link to="/login" className="btn-pill inline-flex justify-center">Go to sign in</Link>
           </div>
         ) : done === "sent" ? (

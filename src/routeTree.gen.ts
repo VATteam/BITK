@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteImport } from './routes/_authenticated'
 import { Route as AboutRouteImport } from './routes/about'
+import { Route as AuthConfirmRouteImport } from './routes/auth.confirm'
 import { Route as AffiliateRouteImport } from './routes/affiliate'
 import { Route as BadgesRouteImport } from './routes/badges'
 import { Route as FaqRouteImport } from './routes/faq'
@@ -106,6 +107,11 @@ const RegisterRoute = RegisterRouteImport.update({
 const ResetPasswordRoute = ResetPasswordRouteImport.update({
   id: '/reset-password',
   path: '/reset-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthConfirmRoute = AuthConfirmRouteImport.update({
+  id: '/auth/confirm',
+  path: '/auth/confirm',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SecurityRoute = SecurityRouteImport.update({
@@ -300,6 +306,7 @@ const ApiPublicJobsStakingRewardsRoute =
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
+  '/auth/confirm': typeof AuthConfirmRoute
   '/affiliate': typeof AffiliateRoute
   '/badges': typeof BadgesRoute
   '/faq': typeof FaqRoute
@@ -345,6 +352,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
+  '/auth/confirm': typeof AuthConfirmRoute
   '/affiliate': typeof AffiliateRoute
   '/badges': typeof BadgesRoute
   '/faq': typeof FaqRoute
@@ -390,6 +398,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteWithChildren
   '/about': typeof AboutRoute
+  '/auth/confirm': typeof AuthConfirmRoute
   '/affiliate': typeof AffiliateRoute
   '/badges': typeof BadgesRoute
   '/faq': typeof FaqRoute
@@ -437,6 +446,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/about'
+    | '/auth/confirm'
     | '/affiliate'
     | '/badges'
     | '/faq'
@@ -482,6 +492,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/about'
+    | '/auth/confirm'
     | '/affiliate'
     | '/badges'
     | '/faq'
@@ -526,6 +537,7 @@ export interface FileRouteTypes {
     | '/'
     | '/_authenticated'
     | '/about'
+    | '/auth/confirm'
     | '/affiliate'
     | '/badges'
     | '/faq'
@@ -573,6 +585,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRoute: typeof AuthenticatedRouteWithChildren
   AboutRoute: typeof AboutRoute
+  AuthConfirmRoute: typeof AuthConfirmRoute
   AffiliateRoute: typeof AffiliateRoute
   BadgesRoute: typeof BadgesRoute
   FaqRoute: typeof FaqRoute
@@ -609,6 +622,13 @@ declare module '@tanstack/react-router' {
       path: '/about'
       fullPath: '/about'
       preLoaderRoute: typeof AboutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/auth/confirm': {
+      id: '/auth/confirm'
+      path: '/auth/confirm'
+      fullPath: '/auth/confirm'
+      preLoaderRoute: typeof AuthConfirmRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/affiliate': {
@@ -988,6 +1008,7 @@ const StakingRouteWithChildren =
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AuthConfirmRoute: AuthConfirmRoute,
   AuthenticatedRoute: AuthenticatedRouteWithChildren,
   AboutRoute: AboutRoute,
   AffiliateRoute: AffiliateRoute,

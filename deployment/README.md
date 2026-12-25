@@ -135,6 +135,10 @@ In your destination auth configuration:
 - Set Site URL to your production Vercel/custom-domain origin.
 - Add that origin and its `/reset-password` URL to allowed redirects. Add only trusted preview URLs if testing email flows there; avoid broad wildcard allowances.
 - Configure a real email sender/SMTP and confirm delivery for signup and recovery.
+- In Supabase **Authentication → Email Templates → Confirm signup**, use the HTML in `supabase/templates/confirmation.html`. It builds the link from `{{ .RedirectTo }}` and `{{ .TokenHash }}` instead of Supabase's hosted `{{ .ConfirmationURL }}`. Signup already passes the current app origin as `RedirectTo`; the template appends `/auth/confirm`.
+- The `/auth/confirm` page keeps the one-time token in memory, removes it from the address bar, and verifies it only after the member presses **Confirm my account**. Opening the page alone does not complete verification, which avoids routine email-link scanners consuming the token.
+- Keep click-tracking/link-rewriting disabled for authentication emails.
+- If the project is on Supabase Free and still uses Supabase's default SMTP, custom Auth email templates are restricted for projects created after June 3, 2026. This project was created on December 24, 2026, so use your own SMTP provider (the Resend setup below is already documented) before relying on the custom template.
 - Existing sessions from Lovable do not transfer through browser storage; users sign in again on the new domain.
 - After your own account is confirmed, assign its `admin` role through your destination's trusted SQL/admin tooling, using its actual UUID. Do not put an admin bootstrap endpoint, password or key in the browser.
 
