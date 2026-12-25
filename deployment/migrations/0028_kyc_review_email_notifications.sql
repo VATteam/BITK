@@ -1,3 +1,117 @@
+-- Complete the two-document KYC schema used by the current application.
+-- document_ref remains populated for compatibility with older admin cleanup code.
+ALTER TABLE public.kyc_submissions
+  ADD COLUMN IF NOT EXISTS front_document_ref text,
+  ADD COLUMN IF NOT EXISTS selfie_document_ref text,
+  ADD COLUMN IF NOT EXISTS back_document_ref text;
+
+-- Remove the older one-document RPC; the current application submits both files.
+DROP FUNCTION IF EXISTS public.submit_kyc(text);
+
+CREATE OR REPLACE FUNCTION public.submit_kyc(
+  _front_document_ref text,
+  _selfie_document_ref text
+)
+RETURNS text
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public
+AS $$
+DECLARE
+  current_status text;
+BEGIN
+  IF auth.uid() IS NULL
+    OR NOT EXISTS (
+      SELECT 1 FROM public.profiles
+      WHERE id = auth.uid() AND status = 'active'
+    )
+  THEN
+    RETURN 'not_allowed';
+  END IF;
+
+  IF _front_document_ref IS NULL
+    OR length(_front_document_ref) > 200
+    OR _front_document_ref !~ (
+      '^' || auth.uid()::text ||
+      '/[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}-front[.](jpg|png|pdf)$'
+    )
+    OR _selfie_document_ref IS NULL
+    OR length(_selfie_document_ref) > 200
+    OR _selfie_document_ref !~ (
+      '^' || auth.uid()::text ||
+      '/[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}-selfie[.](jpg|png)$'
+    )
+  THEN
+    RETURN 'invalid_document';
+  END IF;
+
+  PERFORM pg_advisory_xact_lock(hashtextextended(auth.uid()::text, 0));
+
+  SELECT status INTO current_status
+  FROM public.kyc_submissions
+  WHERE user_id = auth.uid()
+  FOR UPDATE;
+
+  IF current_status IN ('approved', 'submitted', 'under_review') THEN
+    RETURN 'already_submitted';
+  END IF;
+
+  IF NOT EXISTS (
+    SELECT 1
+    FROM storage.objects
+    WHERE bucket_id = 'kyc-documents'
+      AND name = _front_document_ref
+      AND metadata->>'mimetype' IN ('image/jpeg', 'image/png', 'application/pdf')
+      AND CASE
+        WHEN coalesce(metadata->>'size', '') ~ '^[0-9]{1,10}$'
+          THEN (metadata->>'size')::bigint BETWEEN 1 AND 10485760
+        ELSE false
+      END
+  ) THEN
+    RETURN 'invalid_document';
+  END IF;
+
+  IF NOT EXISTS (
+    SELECT 1
+    FROM storage.objects
+    WHERE bucket_id = 'kyc-documents'
+      AND name = _selfie_document_ref
+      AND metadata->>'mimetype' IN ('image/jpeg', 'image/png')
+      AND CASE
+        WHEN coalesce(metadata->>'size', '') ~ '^[0-9]{1,10}$'
+          THEN (metadata->>'size')::bigint BETWEEN 1 AND 10485760
+        ELSE false
+      END
+  ) THEN
+    RETURN 'invalid_document';
+  END IF;
+
+  INSERT INTO public.kyc_submissions (
+    user_id, status, document_ref, front_document_ref, selfie_document_ref,
+    back_document_ref, submitted_at, reviewed_at, reviewed_by, review_reason
+  )
+  VALUES (
+    auth.uid(), 'submitted', _front_document_ref, _front_document_ref,
+    _selfie_document_ref, NULL, now(), NULL, NULL, NULL
+  )
+  ON CONFLICT (user_id) DO UPDATE
+  SET status = 'submitted',
+      document_ref = EXCLUDED.document_ref,
+      front_document_ref = EXCLUDED.front_document_ref,
+      selfie_document_ref = EXCLUDED.selfie_document_ref,
+      back_document_ref = NULL,
+      submitted_at = now(),
+      reviewed_at = NULL,
+      reviewed_by = NULL,
+      review_reason = NULL;
+
+  RETURN 'submitted';
+END;
+$$;
+
+REVOKE ALL ON FUNCTION public.submit_kyc(text, text) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.submit_kyc(text, text) TO authenticated;
+
 -- Queue a member email in the same transaction as an admin KYC decision.
 -- The existing outbox worker handles delivery, retries and duplicate protection.
 

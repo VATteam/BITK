@@ -202,3 +202,15 @@ The protected worker is `/api/public/jobs/email-notifications` (Vercel Cron call
 Covered events: new team application to the Alpha, team invitation to the Nano, acceptance to the person who initiated the request/invitation, newly activated stake, previous-UTC-day earnings summary, and bot subscription expiry notices on the calendar dates three days before, one day before and after expiry. Daily reports include recorded eligible/paid commission entries only; they are summaries, not payout confirmations. Bot expiry notices do not renew or charge a subscription.
 
 Before enabling this for members, verify the sender domain, send a test signup confirmation through Supabase Auth, then test each event with two test accounts and a test stake. Confirm the daily job and retry behavior from server logs. Code and migrations do not create/reveal an API key and cannot configure DNS or Supabase SMTP settings automatically.
+
+
+## Latest independent database migrations
+
+For a fresh independent deployment, follow the deployment migration sequence through `0024_alpha_upgrade_preserves_existing_downlines.sql`, then apply updates `0025`–`0030` in numeric order, skipping only updates explicitly blocked by a required pre-existing account or other stated prerequisite. The system sponsor function in update `0025` resolves to the oldest active admin profile at runtime; create and promote your first admin account before using Alpha upgrades.
+
+Update `0028_kyc_review_email_notifications.sql` adds the front/selfie document references and the two-file KYC submission RPC expected by the current app, while preserving the legacy `document_ref` field for compatibility. Update `0029_security_role_guard.sql` restricts `has_role` execution to authenticated and service-role callers. Update `0030_private_storage_buckets.sql` creates the private `kyc-documents` and `deposit-proofs` buckets with 10 MB limits and the supported MIME types. Verify that both buckets remain private before accepting uploads.
+
+After `0008_manual_deposits.sql` and the deposit safeguards, run `deployment/migrations/0008_deposit_wallets.sql` once as the documented data setup. It inserts the configured USDT receiving addresses only when a network row does not already exist; verify ownership, network and token before enabling deposits.
+
+
+Update `0031_security_definer_grants.sql` closes anonymous execution on the member team-read RPCs and trigger-only handlers. The trigger-only functions remain callable by their database triggers, while direct RPC execution is removed. It also pins the profile identity trigger's search path.

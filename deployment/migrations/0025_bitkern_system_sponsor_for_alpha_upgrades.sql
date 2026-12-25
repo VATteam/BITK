@@ -6,27 +6,19 @@
 CREATE OR REPLACE FUNCTION public.bitkern_system_sponsor_id()
 RETURNS uuid
 LANGUAGE sql
-IMMUTABLE
-PARALLEL SAFE
+STABLE
+SECURITY DEFINER
+SET search_path = public
 AS $$
-  SELECT '1b2edf2a-4fde-472e-b303-8875c9d3793d'::uuid;
+  SELECT p.id
+  FROM public.profiles p
+  WHERE p.status = 'active'
+    AND public.has_role(p.id, 'admin')
+  ORDER BY p.created_at, p.id
+  LIMIT 1;
 $$;
 
 REVOKE ALL ON FUNCTION public.bitkern_system_sponsor_id() FROM PUBLIC, anon, authenticated;
-
-DO $verify_system_sponsor$
-BEGIN
-  IF NOT EXISTS (
-    SELECT 1
-    FROM public.profiles p
-    WHERE p.id = public.bitkern_system_sponsor_id()
-      AND p.status = 'active'
-      AND public.has_role(p.id, 'admin')
-  ) THEN
-    RAISE EXCEPTION 'Configured BITKERN system sponsor must exist, be active, and have the admin role';
-  END IF;
-END;
-$verify_system_sponsor$;
 
 -- Permit the designated admin as a referral root only during the guarded
 -- sponsor assignment performed by admin_set_role. Ordinary referral placement
