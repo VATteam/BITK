@@ -73,11 +73,27 @@ export function AccessForm({ mode, refUsername = "" }: { mode: "login" | "regist
   async function sendReset(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const email = String(new FormData(event.currentTarget).get("reset_email") ?? "").trim();
+
+    if (!email) {
+      setMessage("Enter your account email address to receive a reset link.");
+      return;
+    }
+
     setBusy(true);
-    const result = await accessService.requestPasswordReset(email);
-    setBusy(false);
-    if (result.status === "sent") setDone("sent");
-    else setMessage(accessMessage(result));
+    setMessage("");
+    try {
+      const result = await accessService.requestPasswordReset(email);
+      if (result.status === "sent") {
+        setDone("sent");
+        setMessage("");
+      } else {
+        setMessage(accessMessage(result));
+      }
+    } catch {
+      setMessage("We couldn't send the reset email right now. Check your connection and try again.");
+    } finally {
+      setBusy(false);
+    }
   }
 
   return (
@@ -112,7 +128,8 @@ export function AccessForm({ mode, refUsername = "" }: { mode: "login" | "regist
         ) : done === "sent" ? (
           <div className="space-y-4">
             <MailCheck className="h-8 w-8 text-primary" />
-            <p className="text-sm">If that email has an account, a reset link is on its way. Open it to choose a new password.</p>
+            <p className="text-sm">If an account exists for that email address, a secure BITKERN password-reset link is on its way.</p>
+            <p className="text-sm text-muted-foreground">Open the link, press Continue to reset password, then choose and confirm your new password.</p>
             <Link to="/login" className="btn-pill inline-flex justify-center">Back to sign in</Link>
           </div>
         ) : (
@@ -231,7 +248,7 @@ export function AccessForm({ mode, refUsername = "" }: { mode: "login" | "regist
                   Forgotten your password?
                 </Label>
                 <div className="flex gap-2">
-                  <Input id="reset_email" name="reset_email" type="email" placeholder="you@example.com" className="h-10" />
+                  <Input id="reset_email" name="reset_email" type="email" required maxLength={254} autoComplete="email" placeholder="you@example.com" className="h-10" />
                   <Button type="submit" variant="outline" disabled={busy} className="h-10 shrink-0">
                     Send link
                   </Button>

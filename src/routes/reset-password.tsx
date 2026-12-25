@@ -1,5 +1,5 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { ArrowRight, Eye, EyeOff } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -15,7 +15,6 @@ export const Route = createFileRoute("/reset-password")({
 
 function ResetPassword() {
   const navigate = useNavigate();
-  const recoveryCheckStarted = useRef(false);
   const [ready, setReady] = useState(false);
   const [checking, setChecking] = useState(true);
   const [visible, setVisible] = useState(false);
@@ -25,8 +24,6 @@ function ResetPassword() {
   const [confirming, setConfirming] = useState(false);
 
   useEffect(() => {
-    if (recoveryCheckStarted.current) return;
-    recoveryCheckStarted.current = true;
     let cancelled = false;
 
     async function establishRecoverySession() {
@@ -130,23 +127,29 @@ function ResetPassword() {
     if (!pendingTokenHash || confirming) return;
     setConfirming(true);
     setMessage("");
-    const { data, error } = await supabase.auth.verifyOtp({
-      token_hash: pendingTokenHash,
-      type: "recovery",
-    });
-    setConfirming(false);
 
-    if (error || !data.session) {
+    try {
+      const { data, error } = await supabase.auth.verifyOtp({
+        token_hash: pendingTokenHash,
+        type: "recovery",
+      });
+
+      if (error || !data.session) {
+        setPendingTokenHash("");
+        setMessage(
+          error?.message ||
+            "This password reset link is invalid or has expired. Request a new reset email.",
+        );
+        return;
+      }
+
       setPendingTokenHash("");
-      setMessage(
-        error?.message ||
-          "This password reset link is invalid or has expired. Request a new reset email.",
-      );
-      return;
+      setReady(true);
+    } catch {
+      setMessage("We couldn't verify the reset link because of a connection problem. Check your connection and try again.");
+    } finally {
+      setConfirming(false);
     }
-
-    setPendingTokenHash("");
-    setReady(true);
   }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -159,13 +162,18 @@ function ResetPassword() {
     }
     setBusy(true);
     setMessage("");
-    const result = await accessService.updatePassword(password);
-    setBusy(false);
-    if (result.status === "signed_in") {
-      await navigate({ to: "/console", replace: true });
-      return;
+    try {
+      const result = await accessService.updatePassword(password);
+      if (result.status === "signed_in") {
+        await navigate({ to: "/console", replace: true });
+        return;
+      }
+      setMessage(result.status === "unavailable" ? result.message : "We couldn't update your password. Please try again.");
+    } catch {
+      setMessage("We couldn't update your password right now. Check your connection and try again.");
+    } finally {
+      setBusy(false);
     }
-    setMessage(result.status === "unavailable" ? result.message : "We couldn't update your password. Please try again.");
   }
 
   if (checking) {

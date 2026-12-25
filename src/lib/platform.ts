@@ -76,7 +76,14 @@ export const accessService = {
   },
 
   async requestPasswordReset(email: string): Promise<AccessResult> {
-    const { error } = await supabase.auth.resetPasswordForEmail(email.trim().toLowerCase(), {
+    const normalizedEmail = email.trim().toLowerCase();
+    if (!normalizedEmail) {
+      return { status: "unavailable", message: "Enter your account email address to receive a reset link." };
+    }
+
+    const { error } = await supabase.auth.resetPasswordForEmail(normalizedEmail, {
+      // The Reset Password email template uses RedirectTo as the BITKERN route
+      // and appends token_hash/type=recovery for the client-side recovery flow.
       redirectTo: `${origin()}/reset-password`,
     });
     if (error) return { status: "unavailable", message: friendly(error) };
